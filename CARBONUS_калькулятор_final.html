@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbonus.ru / AutoPlus — калькулятор растаможки и доставки авто</title>
+<style>
+  :root{
+    --accent:#e0342b; --dark:#17181c; --bg:#f5f6f8; --card:#ffffff;
+    --green:#1e8e3e; --yellow:#c98a00; --red:#c5221f; --line:#e4e6ea;
+  }
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--dark);margin:0;padding:0 0 60px}
+  header{color:#fff;padding:26px 20px 20px;
+    background-color:#3d3d3d;
+    background-image:
+      linear-gradient(45deg,#484848 25%,transparent 25%,transparent 75%,#484848 75%),
+      linear-gradient(45deg,#484848 25%,transparent 25%,transparent 75%,#484848 75%),
+      linear-gradient(45deg,rgba(255,255,255,.05) 1px,transparent 1px),
+      linear-gradient(-45deg,rgba(0,0,0,.14) 1px,transparent 1px);
+    background-position:0 0,12px 12px,0 0,0 0;
+    background-size:24px 24px,24px 24px,12px 12px,12px 12px;
+    border-bottom:3px solid var(--accent);position:relative}
+  header::after{content:"";position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
+  header > *{position:relative;z-index:1}
+  .wrap{max-width:860px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{background:var(--accent);color:#fff;font-weight:800;font-size:20px;padding:8px 14px;border-radius:10px;letter-spacing:.5px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .brand h1{font-size:20px;margin:0;font-weight:700}
+  .brand small{display:block;font-weight:400;color:#c8cad0;font-size:13px}
+  .toplink{margin-top:10px}
+  .toplink a{color:#ffd9d6;text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:8px;font-size:14px}
+  .toplink a:hover{background:rgba(255,255,255,.12)}
+  .deadline{max-width:860px;margin:16px auto 0;padding:0 20px}
+  .badge{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;font-size:15px;flex-wrap:wrap}
+  .badge b{font-size:22px}
+  .badge.green{background:#e6f4ea;border:1px solid #b7dfc3;color:var(--green)}
+  .badge.yellow{background:#fef7e0;border:1px solid #f0dca1;color:var(--yellow)}
+  .badge.red{background:#fdeceb;border:1px solid #f2b8b5;color:var(--red)}
+  main{max-width:860px;margin:20px auto 0;padding:0 20px}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  h2{margin:0 0 14px;font-size:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .price-wrap{display:flex;gap:8px;align-items:stretch;}.price-wrap input{flex:1;min-width:0;}.price-wrap select{width:auto;min-width:120px;flex:0 0 auto;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
+  label{display:block;font-size:13px;color:#5a5d64;margin-bottom:4px}
+  label small{color:#8a8d94}
+  select,input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+  input:focus,select:focus{outline:2px solid #ffd0cd;border-color:var(--accent)}
+  .btn{background:var(--accent);color:#fff;border:none;padding:12px 26px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;margin-top:14px}
+  .btn:hover{background:#c02b23}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+  tr.total td{font-weight:800;border-top:2px solid var(--dark);font-size:16px}
+  .hint{font-size:12px;color:#8a8d94;margin-top:6px}
+  .stone{border-left:4px solid var(--accent);background:#fdf3f2;padding:12px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14.5px;line-height:1.5}
+  .stone b{color:var(--red)}
+  footer{max-width:860px;margin:30px auto 0;padding:0 20px;font-size:13px;color:#8a8d94;text-align:center}
+  footer a{color:var(--accent)}
+  .cur{font-size:13px;color:#8a8d94;margin-bottom:10px}
+  .notice{background:#fef7e0;border:1px solid #f0dca1;border-radius:12px;padding:12px 18px;font-size:14px;color:#7a5600;line-height:1.45}
+  .notice b{color:#8a6200}
+  .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .phone-item{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center;transition:border-color .2s,background .2s}
+  .phone-item .city{font-size:12.5px;color:#5a5d64;margin-bottom:2px}
+  .phone-item a{display:block;font-weight:700;color:var(--dark);text-decoration:none;font-size:15.5px;white-space:nowrap}
+  .phone-item a:hover{color:var(--accent)}
+  .phone-item.active{border-color:var(--accent);background:#fdf3f2}
+  .cityhint{font-size:13px;color:#8a8d94;margin-top:10px}
+  .cityhint b{color:var(--accent)}
+  @media(max-width:640px){
+    .grid,.grid3,.phones{grid-template-columns:1fr}
+    body{padding-bottom:40px;-webkit-text-size-adjust:100%}
+    header{padding:16px 14px 14px}
+    .logo{font-size:16px;padding:6px 10px}
+    .brand h1{font-size:16px}
+    .brand small{font-size:12px}
+    .toplink a{display:block;text-align:center;font-size:13px}
+    main,.deadline{padding:0 12px}
+    section.card{padding:16px 14px 14px;border-radius:12px;margin-bottom:14px}
+    h2{font-size:16px}
+    select,input{font-size:16px;padding:10px}
+    .btn{width:100%;padding:14px 20px;font-size:16px;margin-top:16px}
+    .btn-calc{margin-top:4px}
+    table{font-size:14px}
+    td{padding:7px 4px}
+    tr.total td{font-size:15px}
+    .badge{font-size:13.5px;padding:12px 14px}
+    .badge b{font-size:18px}
+    .stone{font-size:13.5px}
+    .notice{font-size:13px;padding:10px 12px}
+    .phone-item a{font-size:15px}
+    footer{font-size:12px;padding:0 14px}
+  }
+.print-head,.print-contacts{display:none}
+  .print-head{display:none}
+@media print{
+  header,.btn,.deadline,.notice,.contacts,.hint,.cityhint,footer,.toplink{display:none}
+  @page{size:A4;margin:12mm 11mm}
+  body{background:#fff;color:#000;font-size:10pt}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #d0021b;padding-bottom:5px;margin-bottom:10px}
+  .print-head .pd{font-size:9pt;color:#444}
+  .print-head .pwarn{font-size:9pt;font-weight:700;color:#d0021b;text-align:right}
+  .ph-left{display:flex;flex-direction:column}
+  .pl{font-size:16pt;font-weight:800;letter-spacing:2px;color:#17181c}
+  .plsub{font-size:8pt;color:#555;margin-top:1px}
+  .ph-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  main{max-width:none;padding:0;margin:0}
+  .card{box-shadow:none;border:1px solid #bbb;border-radius:4px;padding:7px 10px;margin:0 0 7px;page-break-inside:avoid;break-inside:avoid}
+  h2{font-size:11.5pt;margin:0 0 5px;padding-bottom:3px}
+  .cur{font-size:9pt;margin-bottom:5px}
+  .grid{grid-template-columns:1fr 1fr 1fr;gap:4px 16px}
+  label{font-size:8.5pt;margin-bottom:1px}
+  label small{font-size:7.5pt}
+  input,select{font-size:9.5pt;padding:1px 2px;border:none;border-bottom:1px solid #999;border-radius:0;background:transparent;appearance:none;-webkit-appearance:none;color:#000}
+  .price-wrap select{border-bottom:none;width:auto;min-width:86px}
+  table{font-size:9.5pt}
+  th,td{padding:2.5px 6px}
+  .print-head + .card{margin-top:0}
+  .stones{page-break-before:always;break-before:page}
+  .stone{font-size:9pt;padding:5px 9px;margin-bottom:5px;line-height:1.35}
+  .stone b{font-size:9.5pt}
+  .print-contacts{display:block;font-size:9pt;color:#333;border-top:1px solid #bbb;padding-top:6px;margin-top:2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">CARBONUS</div>
+      <div><h1>Carbonus.ru / AutoPlus <small>калькулятор растаможки и доставки автомобиля</small></h1></div>
+    </div>
+    <div class="toplink"><a href="https://japancar.ru/business/1134070/cars/" target="_blank" rel="noopener">Каталог авто в наличии на Japancar.ru →</a></div>
+  </div>
+</header>
+
+<div class="deadline"><div class="notice">⚠️ <b>Все цены на странице ориентировочные.</b> Тарифы доставки, ставки и итоговые суммы могут меняться — актуальный расчёт и точную смету уточняйте у менеджера Carbonus / AutoPlus (телефоны ниже) или у вашего брокера перед оформлением.</div></div>
+
+<div class="deadline"><div class="badge" id="badge"><b id="bclock">—</b><span id="btext"></span></div></div>
+
+<main>
+<div class="print-head"><div class="ph-left"><div class="pl">CARBONUS</div><div class="plsub">расчёт растаможки и доставки автомобиля</div></div><div class="ph-right"><div class="pd" id="pdate">—</div><div class="pwarn">Расчёт примерный, уточняйте у менеджеров</div></div></div>
+<section class="card contacts">
+  <h2>📞 Менеджеры по городам</h2>
+  <div class="phones">
+    <div class="phone-item" data-city="vlad"><div class="city">Владивосток</div><a href="tel:+79510181819">+7 (951) 018-18-19</a></div>
+    <div class="phone-item" data-city="nsk"><div class="city">Новосибирск</div><a href="tel:+79231829907">+7 (923) 182-99-07</a></div>
+    <div class="phone-item" data-city="msk"><div class="city">Москва</div><a href="tel:+79852110245">+7 (985) 211-02-45</a></div>
+  </div>
+  <div class="cityhint" id="cityPhone"></div>
+</section>
+
+<section class="card">
+  <h2>Данные по автомобилю</h2>
+  <div class="cur">Курсы ЦБ РФ: € <b id="eurRate">—</b> · $ <b id="usdRate">—</b> · ¥ <b id="cnyRate">—</b> · дирхам <b id="aedRate">—</b> <span class="hint">(обновляется автоматически при открытии страницы)</span></div>
+  <div class="grid">
+    <div><label>Кто ввозит</label>
+      <select id="importer">
+        <option value="phys">Физлицо (для личного пользования)</option>
+        <option value="resale">Физлицо (для перепродажи — коммерческий утильсбор)</option>
+        <option value="jur">Юрлицо (коммерческий ввоз)</option>
+      </select></div>
+    <div><label>Год выпуска</label><input type="number" id="year" value="2023" min="1990" max="2027"></div>
+    <div><label>Тип двигателя</label>
+      <select id="engine">
+        <option value="ice">Бензин / дизель / обычный гибрид</option>
+        <option value="ev">Электромобиль / последовательный гибрид</option>
+      </select></div>
+    <div><label>Стоимость авто</label><div class="price-wrap"><input type="number" id="price" value="1500000" step="1000" oninput="updateCurHint()"><select id="cur" onchange="updateCurHint(); calc()"><option value="RUB">₽ рубль</option><option value="USD">$ доллар</option><option value="EUR">€ евро</option><option value="CNY">¥ юань</option><option value="AED">дирхам AED</option></select></div><div class="hint" id="curHint">≈ 1 500 000 ₽ по курсу ЦБ</div></div>
+    <div><label>Объём двигателя, см³</label><input type="number" id="vol" value="1600" step="100"></div>
+    <div><label>Мощность, л.с.</label><input type="number" id="power" value="120" step="1"></div>
+  </div>
+  <div class="hint">Возраст машины определяется от текущей даты автоматически: до 3 лет, 3–5 лет, старше 5 лет.</div>
+</section>
+
+<section class="card">
+  <h2>Логистика: откуда везём и куда</h2>
+  <div class="grid3">
+    <div><label>Страна вывоза</label>
+      <select id="country" onchange="prefill()">
+        <option value="jp">Япония</option><option value="kr">Корея</option>
+        <option value="cn">Китай</option><option value="eu">Европа</option><option value="ae">ОАЭ</option>
+      </select></div>
+    <div><label>Город назначения</label>
+      <select id="city" onchange="prefill()">
+        <option value="vlad">Владивосток</option><option value="nsk">Новосибирск</option><option value="msk" selected>Москва</option>
+      </select></div>
+    <div><label>Расходы по стране вывоза, ₽ <small>аукцион, доставка до порта, фрахт, СВХ</small></label><input type="number" id="originCost" step="1000"></div>
+    <div><label>Доставка из Владивостока, ₽ <small>автовоз / ЖД</small></label><input type="number" id="routeCost" step="1000"></div>
+    <div><label>Брокер и оформление, ₽</label><input type="number" id="broker" step="1000"></div>
+    <div><label>СБКТС / ЭПТС, ₽</label><input type="number" id="sbkts" step="1000"></div>
+    <div><label>СВХ и склад, ₽</label><input type="number" id="svh" step="1000"></div>
+    <div><label>ЭРА-ГЛОНАСС, ₽ <small>на ДВ — мораторий, можно 0</small></label><input type="number" id="glonass" step="1000"></div>
+    <div><label>Услуги посредника, ₽</label><input type="number" id="agent" step="1000"></div>
+  </div>
+  <button class="btn btn-calc" onclick="calc()">Рассчитать итог</button>
+  <div class="hint">Кнопка завершает расчёт: таможня, логистика и смета «под ключ» считаются вместе.</div>
+</section>
+
+<section class="card">
+  <h2>Расчёт таможенных платежей</h2>
+  <table id="ttable">
+    <tr><td>Таможенный сбор за оформление</td><td id="r_fee">—</td></tr>
+    <tr><td>Единая таможенная ставка (пошлина)</td><td id="r_duty">—</td></tr>
+    <tr><td>НДС 22%</td><td id="r_vat">—</td></tr>
+    <tr><td>Акциз по мощности</td><td id="r_excise">—</td></tr>
+    <tr><td>Утилизационный сбор</td><td id="r_util">—</td></tr>
+    <tr class="total"><td>Итого таможня</td><td id="r_total">—</td></tr>
+  </table>
+  <div class="hint" id="r_note"></div>
+</section>
+
+<section class="card">
+  <h2>Смета «под ключ»</h2>
+  <table>
+    <tr><td>Стоимость автомобиля</td><td id="s_price">—</td></tr>
+    <tr><td>Таможенные платежи</td><td id="s_customs">—</td></tr>
+    <tr><td>Расходы по стране вывоза (фрахт и пр.)</td><td id="s_origin">—</td></tr>
+    <tr><td>Доставка до города</td><td id="s_route">—</td></tr>
+    <tr><td>Брокер + СБКТС + СВХ + ГЛОНАСС + посредник</td><td id="s_local">—</td></tr>
+    <tr class="total"><td>ВСЕГО</td><td id="s_all">—</td></tr>
+  </table>
+  <button class="btn" onclick="window.print()">🖨 Распечатать смету</button>
+</section>
+
+<section class="card stones">
+  <h2>⚠️ Камни: где обычно теряют деньги</h2>
+  <div class="stone"><b>Льготный утильсбор — главная ловушка.</b> 3 400 / 5 200 ₽ действуют, только если: мотор до 3 л и до 160 л.с. (электро — до 80 л.с.), ввозите для себя, не более 1 авто в год и не продаёте 12 месяцев. Нарушили — таможня выставит доплату разницы до коммерческой ставки: от ~900 000 ₽ (мотор до 2 л) и до 3–4 млн ₽ на мощных авто.</div>
+  <div class="stone"><b>Курс на дату декларации.</b> Платежи в евро пересчитываются по курсу ЦБ на день подачи декларации, а не на день расчёта. Инспектор может оценить машину дороже инвойса — ставки те же, база другая.</div>
+  <div class="stone"><b>Границы возраста 3 и 5 лет.</b> Машина, которой неделю назад исполнилось 3 года, растамаживается вдвое дешевле двухлетки. Планируйте дату оформления под возрастную границу.</div>
+  <div class="stone"><b>Китай: правило 180 дней.</b> С 1 января 2026 авто, стоящее на учёте в КНР менее 180 дней, без спецразрешения не вывезти.</div>
+  <div class="stone"><b>Корея: санкционный фильтр.</b> Не экспортируются машины с мотором более 2,0 л и дороже $50 000. «Обходные» схемы — риск потерять предоплату и машину.</div>
+  <div class="stone"><b>Япония: лимит стоимости.</b> Экспортёры не принимают лоты дороже ~5,5 млн йен — ограничение по санкционному экспорту.</div>
+  <div class="stone"><b>ЕАЭС больше не спасает.</b> С 1 апреля 2026 расчёт для машин, оформленных через Казахстан и Кыргызстан, ужесточён: доплата выставляется на границе РФ.</div>
+  <div class="stone"><b>Следующее повышение утильсбора — с 1 января 2027, плановая индексация +10–20%.</b> Ставки 2026 года действуют до конца декабря; растаможенное в 2026-м не пересчитывается. Прогнозный всплеск ввоза в ноябре–декабре (+30–45%) — оформление «впритык» к 31 декабря рискованно. Льготные 3 400 / 5 200 ₽ до 2030 года не индексируются. График — постановление Правительства № 1713 от 01.11.2025.</div>
+  <div class="stone"><b>СВХ и документы.</b> Хранение сверх 5 суток — ~2 000 ₽/сутки; без СБКТС/ЭПТС (~20–30 тыс. ₽) машину на учёт не поставить; ЭРА-ГЛОНАСС 30–50 тыс. ₽ (ДВ — мораторий).</div>
+</section>
+<div class="print-contacts"><b>Уточнить расчёт:</b> Владивосток +7 (951) 018-18-19 · Новосибирск +7 (923) 182-99-07 · Москва +7 (985) 211-02-45 · Каталог: japancar.ru/business/1134070/cars · Цены ориентировочные, итоговую смету подтверждает менеджер.</div>
+</main>
+
+<footer>
+  © 2026 Carbonus.ru / AutoPlus · Расчёт носит справочный характер, итоговые суммы уточняйте у брокера.<br>
+  Владивосток <a href="tel:+79510181819">+7 (951) 018-18-19</a> ·
+  Новосибирск <a href="tel:+79231829907">+7 (923) 182-99-07</a> ·
+  Москва <a href="tel:+79852110245">+7 (985) 211-02-45</a><br>
+  Каталог авто в наличии: <a href="https://japancar.ru/business/1134070/cars/" target="_blank" rel="noopener">japancar.ru/business/1134070/cars</a>
+</footer>
+
+<script>
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+const YEAR_END = new Date(2026, 11, 31, 23, 59, 59);
+
+/* ---------- Счётчик до 31.12.2026 ---------- */
+function tickBadge(){
+  const now = new Date();
+  const left = YEAR_END - now;
+  const b = document.getElementById('badge');
+  const clock = document.getElementById('bclock');
+  const text = document.getElementById('btext');
+  if (left <= 0){
+    b.className = 'badge red';
+    clock.textContent = '2027';
+    text.textContent = 'Ставки 2026 года закончились: действует плановая индексация утильсбора +10–20%.';
+    return;
+  }
+  const d = Math.floor(left/864e5), h = Math.floor(left%864e5/36e5), m = Math.floor(left%36e5/6e4);
+  clock.textContent = d + ' дн ' + h + ' ч ' + m + ' мин';
+  if (d > 30){
+    b.className = 'badge green';
+    text.textContent = 'до конца ставок 2026 года — время спокойно оформить без индексации.';
+  } else if (d >= 14){
+    b.className = 'badge yellow';
+    text.textContent = 'до конца ставок 2026 года — окна становится меньше, закладывайте срок фрахта и оформления.';
+  } else {
+    b.className = 'badge red';
+    text.textContent = 'до конца ставок 2026 года! Не успели декларацию до 31.12 — платите по ставкам 2027-го (+10–20%). Оформляйте впритык только с запасом.';
+  }
+}
+setInterval(tickBadge, 30000); tickBadge();
+
+/* ---------- Курсы валют с ЦБ ---------- */
+let EUR = 92; // запасные значения, если ЦБ недоступен
+const RATES = { RUB:1, USD:78, EUR:92, CNY:11, AED:21.2 };
+const FX = { usdRate:'USD', eurRate:'EUR', cnyRate:'CNY', aedRate:'AED' };
+async function loadRate(){
+  try{
+    const r = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+    const j = await r.json();
+    EUR = j.Valute.EUR.Value;
+    RATES.EUR = EUR;
+    RATES.USD = j.Valute.USD.Value;
+    RATES.CNY = j.Valute.CNY.Value;
+    RATES.AED = j.Valute.AED.Value;
+    for (const [id, key] of Object.entries(FX))
+      document.getElementById(id).textContent = RATES[key].toFixed(2);
+  }catch(e){
+    for (const [id, key] of Object.entries(FX))
+      document.getElementById(id).textContent = RATES[key].toFixed(2);
+    document.getElementById('eurRate').textContent = EUR.toFixed(2) + ' (нет сети — запасные значения)';
+  }
+  updateCurHint(); calc();
+}
+function updateCurHint(){
+  const p = +document.getElementById('price').value || 0;
+  const cur = document.getElementById('cur').value;
+  const rub = p * RATES[cur];
+  document.getElementById('curHint').textContent =
+    (cur==='RUB' ? '' : '≈ ') + fmt(rub) + ' ₽ по курсу ЦБ';
+}
+loadRate();
+
+/* ---------- Контакты менеджеров ---------- */
+const CONTACTS = {
+  vlad:{name:'Владивосток',  phone:'+7 (951) 018-18-19', tel:'+79510181819'},
+  nsk: {name:'Новосибирск',  phone:'+7 (923) 182-99-07', tel:'+79231829907'},
+  msk: {name:'Москва',       phone:'+7 (985) 211-02-45', tel:'+79852110245'}
+};
+function updatePhone(){
+  const c = CONTACTS[document.getElementById('city').value];
+  document.getElementById('cityPhone').innerHTML =
+    'Менеджер по выбранному в расчёте городу — <b>' + c.name + '</b>: <a href="tel:' + c.tel + '">' + c.phone + '</a>';
+  document.querySelectorAll('.phone-item').forEach(p => p.classList.toggle('active', (()=>{const sel=document.getElementById('city').value;return p.dataset.city===sel;})()));
+}
+/* ---------- Типовая логистика ---------- */
+const ORIGIN = {jp:[100000,200000], kr:[80000,160000], cn:[100000,250000], eu:[250000,400000], ae:[200000,350000]};
+const ROUTE  = {vlad:[0,0], nsk:[110000,150000], msk:[160000,215000]};
+function prefill(){
+  const c = document.getElementById('country').value, g = document.getElementById('city').value;
+  const o = ORIGIN[c], r = ROUTE[g];
+  document.getElementById('originCost').value = Math.round((o[0]+o[1])/2);
+  document.getElementById('routeCost').value = Math.round((r[0]+r[1])/2);
+  document.getElementById('broker').value = 14000;
+  document.getElementById('sbkts').value = 25000;
+  document.getElementById('svh').value = 35000;
+  document.getElementById('glonass').value = 0;
+  document.getElementById('agent').value = 30000;
+  updatePhone();
+}
+prefill();
+
+/* ---------- Таможня ---------- */
+function customsFee(p){ // сбор за оформление 2026
+  const t=[[200000,1231],[450000,3110],[1200000,8540],[2700000,12000],[4200000,15500],[5500000,20000],[7000000,25000],[9000000,27000],[10000000,30000],[11500000,30200],[27000000,30760]];
+  for(const [lim,f] of t) if(p<=lim) return f;
+  return 73860;
+}
+function ageBucket(y){
+  const ref = new Date(); ref.setMonth(ref.getMonth()-1); // дата подачи ~сегодня
+  const yrs = ref.getFullYear() - y;
+  return yrs < 3 ? 'new' : (yrs <= 5 ? 'mid' : 'old');
+}
+function etsEuroPerCC(vol, bucket){
+  const mid = {1000:1.5,1500:1.7,1800:2.5,2300:2.7,3000:3.0};
+  const old = {1000:3.0,1500:3.2,1800:3.5,2300:4.8,3000:5.0};
+  const tbl = bucket==='mid'?mid:old;
+  for(const lim in tbl) if(vol<=lim) return tbl[lim];
+  return bucket==='mid'?3.6:5.7;
+}
+function etsMinEuroPerCC(vol){ // для машин до 3 лет — минимальная ставка
+  const t=[[8500,2.5],[16700,3.5],[42300,5.5],[84500,7.5],[169000,8.5]];
+  for(const [lim,f] of t) if(vol<=lim) return f;
+  return 11;
+}
+function utilCommercial(vol, power, ev){
+  if (ev){ return 20000 * (power*0.7355 > 100 ? 6.1 : 1.08); } // э/м: >100 кВт дороже
+  const t=[[1000,2.88],[2000,40.04],[3000,46.51],[3500,61.97],[5000,63.37]];
+  for(const [lim,k] of t) if(vol<=lim) return 20000*k;
+  return 20000*64.87;
+}
+function excise(power, ev){
+  if (ev) return 0;
+  const t=[[90,61],[150,553],[200,806],[300,1086],[350,1448],[500,1580]];
+  for(const [lim,r] of t) if(power<=lim) return r*power;
+  return 1620*power;
+}
+
+function calc(){
+  const imp = document.getElementById('importer').value;
+  const year = +document.getElementById('year').value;
+  const ev = document.getElementById('engine').value==='ev';
+  const priceRub = (+document.getElementById('price').value||0) * RATES[document.getElementById('cur').value];
+  const price = priceRub;
+  const vol = +document.getElementById('vol').value;
+  const hp = +document.getElementById('power').value;
+  const bucket = ageBucket(year);
+
+  let fee = customsFee(price), duty = 0, vat = 0, exc = 0, util = 0, note = '';
+
+  if (imp === 'phys' || imp === 'resale'){
+    // физлицо: единая ставка ЕТС
+    if (bucket==='new'){
+      const base = Math.max(price*0.54, etsMinEuroPerCC(vol)*vol*EUR);
+      const base2 = Math.max(price*0.48, etsMinEuroPerCC(vol)*vol*EUR);
+      duty = price<=8500*EUR ? base : base2;
+      note = 'НДС и акциз для физлица не взимаются — только единая ставка.';
+    } else {
+      duty = etsEuroPerCC(vol, bucket)*vol*EUR;
+      note = 'Фиксированная ставка ' + (bucket==='mid'?'3–5 лет':'старше 5 лет') + ': евро за см³.';
+    }
+    util = (imp==='phys') ? (ev ? (hp<=80?3400:20000*6.1) : (vol<=3000&&hp<=160?3400:5200))
+                          : utilCommercial(vol,hp,ev);
+  } else {
+    // юрлицо: пошлина 15% + НДС + акциз
+    duty = price*0.15;
+    exc = excise(hp, ev);
+    vat = (price*0.15 + exc)*0.22 + (price*0.15 + exc);
+    vat = (price*0.15 + exc)*0.22;
+    util = utilCommercial(vol,hp,ev);
+    note = 'Юрлицо: пошлина 15%, акциз, НДС 22%.';
+  }
+  const total = fee+duty+vat+exc+util;
+
+  document.getElementById('r_fee').textContent = fmt(fee);
+  document.getElementById('r_duty').textContent = fmt(duty);
+  document.getElementById('r_vat').textContent = vat?fmt(vat):'— (не взимается)';
+  document.getElementById('r_excise').textContent = exc?fmt(exc):'— (не взимается)';
+  document.getElementById('r_util').textContent = fmt(util) + (imp==='phys'?' (льготный)':'');
+  document.getElementById('r_total').textContent = fmt(total);
+  document.getElementById('r_note').textContent = 'Возраст: ' + ({new:'до 3 лет',mid:'3–5 лет',old:'старше 5 лет'})[bucket] + '. ' + note;
+
+  document.getElementById('s_price').textContent = fmt(price);
+  document.getElementById('s_customs').textContent = fmt(total);
+  document.getElementById('s_origin').textContent = fmt(+document.getElementById('originCost').value||0);
+  document.getElementById('s_route').textContent = fmt(+document.getElementById('routeCost').value||0);
+  const local = (+document.getElementById('broker').value||0)+(+document.getElementById('sbkts').value||0)
+    +(+document.getElementById('svh').value||0)+(+document.getElementById('glonass').value||0)
+    +(+document.getElementById('agent').value||0);
+  document.getElementById('s_local').textContent = fmt(local);
+  document.getElementById('s_all').textContent = fmt(price+total+(+document.getElementById('originCost').value||0)
+    +(+document.getElementById('routeCost').value||0)+local);
+}
+calc();
+document.getElementById('pdate').textContent = 'Расчёт от ' + new Date().toLocaleDateString('ru-RU') + ' · Carbonus.ru / AutoPlus';
+</script>
+</body>
+</html>
